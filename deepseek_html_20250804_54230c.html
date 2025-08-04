@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kreator Personalizowanych Kubków - Panel Admina</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fabric@5.2.4/dist/fabric.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #f0f0f0;
+            color: #333;
+        }
+        .container {
+            width: calc(100% - 100px);
+            max-width: none;
+            margin: 0 auto;
+            padding: 20px 50px;
+        }
+        header {
+            background: #e74c3c;
+            color: white;
+            padding: 20px 50px;
+            text-align: center;
+            margin: 0 -50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav {
+            background: #333;
+            padding: 15px 50px;
+            margin: 0 -50px;
+        }
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+        }
+        nav ul li {
+            margin: 0 15px;
+        }
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+        }
+        .design-area {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            align-items: flex-start;
+        }
+        .preview-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .preview-container {
+            width: 793.71px;
+            height: 359.06px;
+            margin-bottom: 20px;
+            position: relative;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        #design-canvas {
+            border: 1px solid #ccc;
+        }
+        .text-tools-side {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            width: 793.71px;
+            height: 359.06px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .preview-actions {
+            margin: 15px 0;
+            text-align: left;
+            width: 793.71px;
+        }
+        .controls-container {
+            width: 100%;
+        }
+        .control-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        .graphics-tools {
+            order: 1;
+        }
+        .mug-selection-container {
+            order: 2;
+        }
+        .order-form-container {
+            order: 3;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .carousel-wrapper {
+            position: relative;
+            margin: 15px 0;
+        }
+        .carousel {
+            display: flex;
+            overflow: hidden;
+            margin: 0 30px;
+        }
+        .carousel-container {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+        .carousel-item {
+            min-width: 25%;
+            padding: 0 5px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .carousel-item img {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+        }
+        .carousel-item.active {
+            border: 2px solid #e74c3c;
+            border-radius: 4px;
+        }
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #333;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .carousel-btn.prev {
+            left: 0;
+        }
+        .carousel-btn.next {
+            right: 0;
+        }
+        .btn {
+            padding: 10px 15px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .btn-primary {
+            background: #e74c3c;
+        }
+        .btn-danger {
+            background: #c0392b;
+        }
+        .btn-success {
+            background: #27ae60;
+        }
+        .btn-admin {
+            background: #3498db;
+        }
+        .select-pattern-btn {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .form-group {
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .color-picker-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+        .color-picker-container input[type="color"] {
+            width: 40px;
+            height: 30px;
+            padding: 0;
+            border: 1px solid #ddd;
+        }
+        .color-picker-container button {
+            flex-grow: 1;
+            padding: 6px;
+        }
+        .mug-selection {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+            position: relative;
+            height: 100px;
+        }
+        .mug-option {
+            text-align: center;
+        }
+        .mug-option img {
+            width: 100%;
+            height: auto;
+            max-height: 150px;
+            object-fit: contain;
+        }
+        .capacity-selection {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .capacity-option {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+        .capacity-option input {
+            margin-right: 10px;
+        }
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 20px 50px;
+            margin: 0 -50px;
+            margin-top: 30px;
+        }
+        .admin-panel {
+            display: none;
+            margin-top: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .orders-table th, .orders-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .orders-table th {
+            background-color: #f2f2f2;
+        }
+        .orders-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .orders-table tr:hover {
+            background-color: #f1f1f1;
+        }
+        .status-pending {
+            color: #e67e22;
+        }
+        .status-completed {
+            color: #27ae60;
+        }
+        .status-cancelled {
+            color: #c0392b;
+        }
+        .admin-controls {
+            margin-top: 20px;
+        }
+        .login-form {
+            max-width: 400px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        @media (max-width: 1600px) {
+            .design-area {
+                flex-direction: column;
+            }
+            .text-tools-side {
+                width: 793.71px;
+                margin-top: 15px;
+            }
+        }
+        @media (max-width: 900px) {
+            .container {
+                width: 100%;
+                padding: 20px;
+            }
+            header, nav, footer {
+                margin: 0;
+                padding: 20px;
+            }
+            .preview-container, 
+            .preview-actions,
+            .text-tools-side {
+                width: 100%;
+            }
+            .preview-container {
+                height: auto;
+                aspect-ratio: 793.71 / 359.06;
+            }
+            .text-tools-side {
+                height: auto;
+            }
+            .carousel-item {
+                min-width: 50%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Kreator Personalizowanych Kubków</h1>
+            <button id="admin-login-btn" class="btn btn-admin">Panel Admina</button>
+        </div>
+    </header>
+
+    <nav>
+        <div class="container">
+            <ul>
+                <li><a href="#creator">Kreator</a></li>
+                <li><a href="#gallery">Galeria</a></li>
+                <li><a href="#contact">Kontakt</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div id="login-form" class="login-form" style="display: none;">
+            <h2>Logowanie Admina</h2>
+            <div class="form-group">
+                <label>Login:</label>
+                <input type="text" id="admin-login" required>
+            </div>
+            <div class="form-group">
+                <label>Hasło:</label>
+                <input type="password" id="admin-password" required>
+            </div>
+            <button id="login-submit" class="btn btn-primary">Zaloguj</button>
+            <button id="login-cancel" class="btn btn-danger" style="margin-top: 10px;">Anuluj</button>
+        </div>
+
+        <section id="creator">
+            <div class="design-area">
+                <div class="preview-section">
+                    <div class="preview-container">
+                        <canvas id="design-canvas" width="793" height="359"></canvas>
+                    </div>
+                    <div class="preview-actions">
+                        <button id="delete-btn" class="btn btn-danger">Usuń zaznaczony element</button>
+                    </div>
+                </div>
+
+                <div class="text-tools-side">
+                    <div>
+                        <h3 style="margin-bottom: 15px; font-size: 16px;">Narzędzia tekstowe</h3>
+                        <div class="form-group">
+                            <input type="text" id="text-input" placeholder="Wpisz swój tekst">
+                        </div>
+                        <div class="form-group">
+                            <label>Kolor tekstu:</label>
+                            <div class="color-picker-container">
+                                <input type="color" id="text-color" value="#000000">
+                                <button id="apply-color-btn" class="btn">Zastosuj</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Rozmiar czcionki (2-50px):</label>
+                            <input type="number" id="font-size" min="2" max="50" value="20">
+                        </div>
+                        <div class="form-group">
+                            <label>Styl czcionki:</label>
+                            <select id="font-family">
+                                <option value="Arial">Arial</option>
+                                <option value="Times New Roman">Times New Roman</option>
+                                <option value="Courier New">Courier New</option>
+                                <option value="Georgia">Georgia</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="add-text-btn" class="btn" style="margin-top: 0;">Dodaj tekst</button>
+                </div>
+            </div>
+            
+            <div class="controls-container">
+                <div class="control-panel graphics-tools">
+                    <h3>Dodaj grafikę</h3>
+                    <div class="form-group">
+                        <input type="file" id="image-upload" accept="image/*">
+                    </div>
+                    
+                    <h4>Kategorie wzorów</h4>
+                    <div class="carousel-wrapper">
+                        <button class="carousel-btn prev" id="prev-main">‹</button>
+                        <div class="carousel">
+                            <div class="carousel-container" id="main-carousel">
+                                <!-- Kategorie będą dodawane dynamicznie -->
+                            </div>
+                        </div>
+                        <button class="carousel-btn next" id="next-main">›</button>
+                    </div>
+                    
+                    <div id="subcategory-container" style="display:none;">
+                        <h5 id="subcategory-title" style="text-align: center;"></h5>
+                        <div class="carousel-wrapper">
+                            <button class="carousel-btn prev" id="prev-sub">‹</button>
+                            <div class="carousel">
+                                <div class="carousel-container" id="sub-carousel">
+                                    <!-- Wzory będą dodawane dynamicznie -->
+                                </div>
+                            </div>
+                            <button class="carousel-btn next" id="next-sub">›</button>
+                        </div>
+                        <button class="select-pattern-btn" id="select-pattern">Wybierz wzór</button>
+                        <button class="btn" id="back-to-categories" style="margin-top: 10px;">Powrót do kategorii</button>
+                    </div>
+                </div>
+
+                <div class="control-panel mug-selection-container">
+                    <h3>Wybierz kubek</h3>
+                    <div class="mug-selection">
+                        <button class="carousel-btn prev" id="prev-mug">‹</button>
+                        <div class="mug-option">
+                            <img src="https://via.placeholder.com/150x100?text=Biały+kubek" alt="Kubek" id="mug-img">
+                        </div>
+                        <button class="carousel-btn next" id="next-mug">›</button>
+                    </div>
+                    
+                    <h3>Pojemność kubka</h3>
+                    <div class="capacity-selection">
+                        <label class="capacity-option">
+                            <input type="radio" name="capacity" value="330" checked> 330ml
+                        </label>
+                        <label class="capacity-option">
+                            <input type="radio" name="capacity" value="500"> 500ml
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="control-panel order-form-container">
+                    <h3>Formularz zamówienia</h3>
+                    <form id="order-form">
+                        <div class="form-group">
+                            <label>Nick Allegro:</label>
+                            <input type="text" id="nick" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input type="email" id="email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Ilość:</label>
+                            <select id="quantity" required>
+                                <option value="1">1 szt.</option>
+                                <option value="2">2 szt.</option>
+                                <option value="3">3 szt.</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Złóż zamówienie</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <div id="admin-panel" class="admin-panel">
+            <h2>Panel Administracyjny</h2>
+            <div class="admin-controls">
+                <button id="refresh-orders" class="btn btn-primary">Odśwież listę zamówień</button>
+                <button id="logout-admin" class="btn btn-danger" style="margin-left: 10px;">Wyloguj</button>
+            </div>
+            
+            <h3>Zamówienia</h3>
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Nr zamówienia</th>
+                        <th>Nick Allegro</th>
+                        <th>Email</th>
+                        <th>Data</th>
+                        <th>Status</th>
+                        <th>Akcje</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-list">
+                    <!-- Zamówienia będą dodawane dynamicznie -->
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 30px;">Dodaj nowy wzór</h3>
+            <div class="form-group">
+                <label>Kategoria:</label>
+                <input type="text" id="new-category" placeholder="Nazwa kategorii">
+            </div>
+            <div class="form-group">
+                <label>Podkategoria:</label>
+                <input type="text" id="new-subcategory" placeholder="Nazwa podkategorii">
+            </div>
+            <div class="form-group">
+                <label>Obraz wzoru:</label>
+                <input type="file" id="new-pattern-image" accept="image/*">
+            </div>
+            <button id="add-pattern-btn" class="btn btn-success">Dodaj wzór</button>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Kreator Kubków | Wszelkie prawa zastrzeżone</p>
+        </div>
+    </footer>
+
+    <script>
+        // Dane wzorów
+        let graphicsData = {
+            "Ramki": {
+                "Proste": ["https://via.placeholder.com/150?text=Ramka+Prosta"],
+                "Ozdobne": ["https://via.placeholder.com/150?text=Ramka+Ozdobna"]
+            },
+            "Linie": {
+                "Proste": ["https://via.placeholder.com/150?text=Linie+Proste"],
+                "Faliste": ["https://via.placeholder.com/150?text=Linie+Faliste"]
+            }
+        };
+
+        // Dane kubków
+        const mugs = [
+            "https://via.placeholder.com/150x100?text=Biały+kubek",
+            "https://via.placeholder.com/150x100?text=Czarny+kubek"
+        ];
+
+        // Dane admina (w praktyce powinno być zabezpieczone po stronie serwera)
+        const adminCredentials = {
+            login: "admin",
+            password: "admin123"
+        };
+
+        const canvas = new fabric.Canvas('design-canvas', {
+            backgroundColor: 'white'
+        });
+
+        let selectedPattern = null;
+        let currentMugIndex = 0;
+        let isAdminLoggedIn = false;
+
+        // Inicjalizacja karuzeli głównej
+        function initMainCarousel() {
+            const mainCarousel = document.getElementById('main-carousel');
+            mainCarousel.innerHTML = '';
+            
+            Object.keys(graphicsData).forEach(category => {
+                const item = document.createElement('div');
+                item.className = 'carousel-item';
+                item.innerHTML = `
+                    <img src="${graphicsData[category][Object.keys(graphicsData[category])[0]][0]}" alt="${category}">
+                    <p>${category}</p>
+                `;
+                item.addEventListener('click', () => showSubcategories(category));
+                mainCarousel.appendChild(item);
+            });
+            
+            setupCarousel('main');
+        }
+
+        // Pokaz podkategorie
+        function showSubcategories(category) {
+            const subcategoryContainer = document.getElementById('subcategory-container');
+            const subcategoryTitle = document.getElementById('subcategory-title');
+            const subCarousel = document.getElementById('sub-carousel');
+            
+            subcategoryTitle.textContent = category;
+            subCarousel.innerHTML = '';
+            
+            Object.keys(graphicsData[category]).forEach(subcategory => {
+                const patterns = graphicsData[category][subcategory];
+                
+                const item = document.createElement('div');
+                item.className = 'carousel-item';
+                item.innerHTML = `
+                    <img src="${patterns[0]}" alt="${subcategory}">
+                    <p>${subcategory}</p>
+                `;
+                
+                item.addEventListener('click', () => {
+                    selectedPattern = patterns[0];
+                    document.getElementById('select-pattern').style.display = 'block';
+                });
+                
+                subCarousel.appendChild(item);
+            });
+            
+            subcategoryContainer.style.display = 'block';
+            document.getElementById('select-pattern').style.display = 'none';
+            setupCarousel('sub');
+        }
+
+        // Konfiguracja karuzeli
+        function setupCarousel(type) {
+            const container = document.getElementById(`${type}-carousel`);
+            const prevBtn = document.getElementById(`prev-${type}`);
+            const nextBtn = document.getElementById(`next-${type}`);
+            const items = container.querySelectorAll('.carousel-item');
+            const itemWidth = items[0]?.offsetWidth || 188.98;
+            let position = 0;
+            
+            function updateCarousel() {
+                container.style.transform = `translateX(${-position * itemWidth}px)`;
+            }
+            
+            prevBtn.addEventListener('click', () => {
+                position = Math.max(0, position - 1);
+                updateCarousel();
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                position = Math.min(items.length - 4, position + 1);
+                updateCarousel();
+            });
+        }
+
+        // Zmiana kubka
+        function setupMugCarousel() {
+            const prevBtn = document.getElementById('prev-mug');
+            const nextBtn = document.getElementById('next-mug');
+            
+            prevBtn.addEventListener('click', () => {
+                currentMugIndex = (currentMugIndex - 1 + mugs.length) % mugs.length;
+                document.getElementById('mug-img').src = mugs[currentMugIndex];
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                currentMugIndex = (currentMugIndex + 1) % mugs.length;
+                document.getElementById('mug-img').src = mugs[currentMugIndex];
+            });
+        }
+
+        // Dodaj wzór do canvas
+        document.getElementById('select-pattern').addEventListener('click', function() {
+            if (selectedPattern) {
+                fabric.Image.fromURL(selectedPattern, function(img) {
+                    img.scaleToWidth(150);
+                    canvas.add(img.set({ 
+                        left: canvas.width / 2, 
+                        top: canvas.height / 2,
+                        originX: 'center',
+                        originY: 'center'
+                    }));
+                    canvas.renderAll();
+                });
+            }
+        });
+
+        document.getElementById('back-to-categories').addEventListener('click', function() {
+            document.getElementById('subcategory-container').style.display = 'none';
+        });
+
+        document.getElementById('delete-btn').addEventListener('click', function() {
+            const activeObject = canvas.getActiveObject();
+            if (activeObject) {
+                canvas.remove(activeObject);
+                canvas.renderAll();
+            } else {
+                alert('Nie zaznaczono żadnego elementu do usunięcia');
+            }
+        });
+
+        document.getElementById('add-text-btn').addEventListener('click', function() {
+            const textInput = document.getElementById('text-input');
+            const textValue = textInput.value.trim();
+            const textColor = document.getElementById('text-color').value;
+            const fontSizeInput = document.getElementById('font-size');
+            const fontSize = parseInt(fontSizeInput.value);
+            const fontFamily = document.getElementById('font-family').value;
+            
+            if (textValue === '') {
+                alert('Wpisz tekst, który chcesz dodać');
+                return;
+            }
+            
+            if (isNaN(fontSize)) {
+                alert('Proszę podać prawidłowy rozmiar czcionki');
+                fontSizeInput.focus();
+                return;
+            }
+            
+            if (fontSize < 2 || fontSize > 50) {
+                alert('Rozmiar czcionki musi być między 2px a 50px');
+                fontSizeInput.focus();
+                return;
+            }
+            
+            const text = new fabric.Text(textValue, {
+                left: canvas.width / 2,
+                top: canvas.height / 2,
+                fill: textColor,
+                fontSize: fontSize,
+                fontFamily: fontFamily,
+                originX: 'center',
+                originY: 'center'
+            });
+            canvas.add(text);
+            canvas.setActiveObject(text);
+            canvas.renderAll();
+            
+            // Czyść pole tekstowe po dodaniu
+            textInput.value = '';
+        });
+
+        document.getElementById('apply-color-btn').addEventListener('click', function() {
+            const activeObject = canvas.getActiveObject();
+            if (activeObject && activeObject.type === 'text') {
+                const newColor = document.getElementById('text-color').value;
+                activeObject.set('fill', newColor);
+                canvas.renderAll();
+            } else {
+                alert('Zaznacz tekst, który chcesz zmienić');
+            }
+        });
+
+        document.getElementById('image-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(f) {
+                fabric.Image.fromURL(f.target.result, function(img) {
+                    img.scaleToWidth(200);
+                    canvas.add(img.set({ 
+                        left: canvas.width / 2, 
+                        top: canvas.height / 2,
+                        originX: 'center',
+                        originY: 'center'
+                    }));
+                    canvas.renderAll();
+                });
+            };
+            reader.readAsDataURL(file);
+            
+            // Resetuj input pliku
+            e.target.value = '';
+        });
+
+        // Obsługa formularza zamówienia
+        document.getElementById('order-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nick = document.getElementById('nick').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const quantity = document.getElementById('quantity').value;
+            
+            if (!nick || !email) {
+                alert('Proszę wypełnić wszystkie wymagane pola');
+                return;
+            }
+            
+            if (canvas.getObjects().length === 0) {
+                alert('Proszę dodać projekt przed złożeniem zamówienia');
+                return;
+            }
+            
+            const orderData = {
+                nick: nick,
+                email: email,
+                quantity: quantity,
+                design: canvas.toDataURL(),
+                mugType: document.getElementById('mug-img').src.includes('Biały') ? 'Biały' : 'Czarny',
+                capacity: document.querySelector('input[name="capacity"]:checked').value,
+                date: new Date().toISOString(),
+                status: 'nowe'
+            };
+            
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            orders.push(orderData);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            
+            alert('Zamówienie zostało złożone! Numer zamówienia: #' + orders.length);
+            this.reset();
+            canvas.clear();
+            canvas.backgroundColor = 'white';
+            canvas.renderAll();
+        });
+
+        // Funkcje panelu admina
+        function loadOrders() {
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            const ordersList = document.getElementById('orders-list');
+            ordersList.innerHTML = '';
+            
+            orders.forEach((order, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${order.nick}</td>
+                    <td>${order.email}</td>
+                    <td>${new Date(order.date).toLocaleString()}</td>
+                    <td class="status-${order.status}">${getStatusText(order.status)}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm complete-order" data-id="${index}">Zakończ</button>
+                        <button class="btn btn-danger btn-sm cancel-order" data-id="${index}">Anuluj</button>
+                        <button class="btn btn-admin btn-sm view-design" data-id="${index}">Zobacz projekt</button>
+                    </td>
+                `;
+                ordersList.appendChild(tr);
+            });
+            
+            // Dodaj event listeners do przycisków
+            document.querySelectorAll('.complete-order').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    updateOrderStatus(id, 'completed');
+                });
+            });
+            
+            document.querySelectorAll('.cancel-order').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    updateOrderStatus(id, 'cancelled');
+                });
+            });
+            
+            document.querySelectorAll('.view-design').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const orders = JSON.parse(localStorage.getItem('orders')) || [];
+                    const order = orders[id];
+                    
+                    if (order && order.design) {
+                        window.open(order.design, '_blank');
+                    }
+                });
+            });
+        }
+        
+        function getStatusText(status) {
+            switch(status) {
+                case 'nowe': return 'Nowe';
+                case 'completed': return 'Zakończone';
+                case 'cancelled': return 'Anulowane';
+                default: return status;
+            }
+        }
+        
+        function updateOrderStatus(id, status) {
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            if (orders[id]) {
+                orders[id].status = status;
+                localStorage.setItem('orders', JSON.stringify(orders));
+                loadOrders();
+            }
+        }
+        
+        function addNewPattern() {
+            const category = document.getElementById('new-category').value.trim();
+            const subcategory = document.getElementById('new-subcategory').value.trim();
+            const fileInput = document.getElementById('new-pattern-image');
+            const file = fileInput.files[0];
+            
+            if (!category || !subcategory || !file) {
+                alert('Wypełnij wszystkie pola');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageUrl = e.target.result;
+                
+                if (!graphicsData[category]) {
+                    graphicsData[category] = {};
+                }
+                
+                if (!graphicsData[category][subcategory]) {
+                    graphicsData[category][subcategory] = [];
+                }
+                
+                graphicsData[category][subcategory].push(imageUrl);
+                localStorage.setItem('graphicsData', JSON.stringify(graphicsData));
+                
+                alert('Wzór został dodany!');
+                document.getElementById('new-category').value = '';
+                document.getElementById('new-subcategory').value = '';
+                fileInput.value = '';
+                
+                initMainCarousel();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Logowanie admina
+        function toggleAdminPanel(show) {
+            if (show) {
+                document.getElementById('creator').style.display = 'none';
+                document.getElementById('admin-panel').style.display = 'block';
+                document.getElementById('admin-login-btn').textContent = 'Wyloguj';
+                loadOrders();
+            } else {
+                document.getElementById('creator').style.display = 'block';
+                document.getElementById('admin-panel').style.display = 'none';
+                document.getElementById('admin-login-btn').textContent = 'Panel Admina';
+                document.getElementById('login-form').style.display = 'none';
+            }
+        }
+
+        // Inicjalizacja
+        document.addEventListener('DOMContentLoaded', function() {
+            // Wczytaj dane wzorów z localStorage jeśli istnieją
+            const savedGraphicsData = localStorage.getItem('graphicsData');
+            if (savedGraphicsData) {
+                graphicsData = JSON.parse(savedGraphicsData);
+            }
+            
+            initMainCarousel();
+            setupMugCarousel();
+            
+            // Event listeners dla panelu admina
+            document.getElementById('admin-login-btn').addEventListener('click', function() {
+                if (isAdminLoggedIn) {
+                    isAdminLoggedIn = false;
+                    toggleAdminPanel(false);
+                } else {
+                    document.getElementById('login-form').style.display = 'block';
+                }
+            });
+            
+            document.getElementById('login-submit').addEventListener('click', function() {
+                const login = document.getElementById('admin-login').value;
+                const password = document.getElementById('admin-password').value;
+                
+                if (login === adminCredentials.login && password === adminCredentials.password) {
+                    isAdminLoggedIn = true;
+                    document.getElementById('login-form').style.display = 'none';
+                    toggleAdminPanel(true);
+                } else {
+                    alert('Nieprawidłowy login lub hasło');
+                }
+            });
+            
+            document.getElementById('login-cancel').addEventListener('click', function() {
+                document.getElementById('login-form').style.display = 'none';
+            });
+            
+            document.getElementById('logout-admin').addEventListener('click', function() {
+                isAdminLoggedIn = false;
+                toggleAdminPanel(false);
+            });
+            
+            document.getElementById('refresh-orders').addEventListener('click', function() {
+                loadOrders();
+            });
+            
+            document.getElementById('add-pattern-btn').addEventListener('click', function() {
+                addNewPattern();
+            });
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Delete') {
+                    const activeObject = canvas.getActiveObject();
+                    if (activeObject) {
+                        canvas.remove(activeObject);
+                        canvas.renderAll();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
